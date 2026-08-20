@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Passport Photo Generator</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<div class="ambient ambient-one"></div>
+	<div class="ambient ambient-two"></div>
+
+	<main class="app-shell">
+		<header class="app-header">
+			<div class="brand-mark"><img src="prahladnishad.jpeg" alt="Prahlad Nishad"></div>
+			<div class="brand-copy">
+				<div class="eyebrow"><span class="live-dot"></span> Studio ready</div>
+				<h1>Passport Photo <em>Generator</em></h1>
+				<p>Professional ID photos, prepared in seconds.</p>
+			</div>
+			<div class="header-note"><span>MADE BY</span><strong>Prahlad Nishad</strong><a href="tel:8081856979">8081856979</a></div>
+		</header>
+
+		<div class="workspace-grid">
+			<section class="control-panel">
+				<div class="panel-heading">
+					<div><span class="section-kicker">01 / SOURCE</span><h2>Start with a photo</h2></div>
+					<span class="step-count">01</span>
+				</div>
+				<label class="upload-zone" id="uploadLabel" for="upload">
+					<input type="file" id="upload" accept="image/jpeg,image/png,image/webp,image/*" multiple>
+					<span class="upload-symbol">↥</span>
+					<strong>Drop your photos here</strong>
+					<span>or click to browse multiple photos</span>
+					<small>JPG, PNG or WEBP · up to 20 MB each</small>
+				</label>
+				<div id="fileName" class="file-name" aria-live="polite"></div>
+
+				<div class="settings-block">
+					<div class="panel-heading compact">
+						<div><span class="section-kicker">02 / FORMAT</span><h2>Choose a layout</h2></div>
+					</div>
+					<div class="layout-options">
+						<label class="layout-radio">
+							<input type="radio" name="paperSize" value="4x6" checked>
+								<span class="layout-box"><span class="paper paper-4x6"><i></i><i></i><i></i><i></i><i></i><i></i></span><span><strong>4 × 6 in</strong><small>Any number · auto rows</small></span><b>✓</b></span>
+						</label>
+						<label class="layout-radio">
+							<input type="radio" name="paperSize" value="a4">
+								<span class="layout-box"><span class="paper paper-a4"><i></i><i></i><i></i><i></i><i></i><i></i></span><span><strong>A4 sheet</strong><small>Any number · auto rows</small></span><b>✓</b></span>
+						</label>
+					</div>
+					<div class="option-row">
+						<span><strong>Background</strong><small>Photo backdrop colour</small></span>
+						<div class="color-options">
+							  <label title="White background"><input aria-label="White background" type="radio" name="background" value="#ffffff" checked><span class="swatch white"></span></label>
+							  <label title="Cool blue background"><input aria-label="Cool blue background" type="radio" name="background" value="#eaf2f5"><span class="swatch cool"></span></label>
+							  <label title="Warm cream background"><input aria-label="Warm cream background" type="radio" name="background" value="#f4eadf"><span class="swatch warm"></span></label>
+						</div>
+					</div>
+					<div class="option-row copies-row">
+						<span><strong>Copies per photo</strong><small>Repeat each selected photo</small></span>
+						<select id="copiesPerPhoto" name="copiesPerPhoto" aria-label="Copies per photo">
+							<option value="1">1 copy</option>
+							<option value="2">2 copies</option>
+							<option value="4">4 copies</option>
+							<option value="6" selected>6 copies</option>
+							<option value="8">8 copies</option>
+							<option value="12">12 copies</option>
+						</select>
+					</div>
+				</div>
+
+				<button class="primary-button" id="generateButton" type="button" disabled><span>✦</span> Crop &amp; generate</button>
+				<p class="privacy-note"><span>◎</span> Your photo stays on this device.</p>
+			</section>
+
+			<section class="preview-panel" id="outputSection">
+				<div class="preview-topline"><span class="section-kicker">03 / PREVIEW</span><span id="previewMeta">Waiting for your photo</span></div>
+				<div class="preview-stage" id="previewStage">
+					<div class="empty-preview"><div class="empty-icon">✦</div><strong>Your finished sheet will appear here</strong><span>Upload a portrait to begin</span></div>
+					<canvas id="canvas" aria-label="Generated passport photo sheet"></canvas>
+				</div>
+				<div class="preview-footer">
+					<div><span class="status-dot"></span><strong id="statusText">No image generated</strong><small>High-resolution JPEG export</small></div>
+					<div class="output-actions"><button class="secondary-button" id="printButton" type="button" disabled>▣ Print</button><button class="download-button" id="downloadButton" type="button" disabled>↓ Download JPG</button></div>
+				</div>
+			</section>
+		</div>
+
+		<footer><span>Passport Photo Studio <b>•</b> Made by <strong>Mr.Prahlad Nishad</strong> Gamil <strong>prahladup62@gmail.com</strong></span><a href="tel:8081856979">☎ 8081856979</a></footer>
+	</main>
+
+	<div class="modal-overlay" id="cropModal" aria-hidden="true">
+		<div class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+			<div class="modal-header"><div><span class="section-kicker">PHOTO ADJUSTMENT</span><h2 id="cropTitle">Position your portrait</h2></div><button class="close-button" id="closeCrop" type="button" aria-label="Close">×</button></div>
+			<div class="crop-wrapper"><img id="cropImage" alt="Photo to crop"></div>
+			<div class="modal-footer"><span>Drag to position · Scroll to zoom</span><button class="primary-button" id="cropButton" type="button">Crop &amp; generate <span>→</span></button></div>
+		</div>
+	</div>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>
