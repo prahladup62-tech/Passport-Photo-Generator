@@ -10,6 +10,8 @@ const previewMeta = document.getElementById('previewMeta');
 const statusText = document.getElementById('statusText');
 const downloadButton = document.getElementById('downloadButton');
 const printButton = document.getElementById('printButton');
+const enhanceButton = document.getElementById('enhanceButton');
+const undoEnhanceButton = document.getElementById('undoEnhanceButton');
 
 let cropper = null;
 let sourceUrl = null;
@@ -17,6 +19,7 @@ let lastCroppedPhoto = null;
 let selectedFiles = [];
 let croppedPhotos = [];
 let currentFileIndex = 0;
+let originalSheet = null;
 
 upload.addEventListener('change', (event) => loadFiles(event.target.files));
 ['dragenter', 'dragover'].forEach((eventName) => uploadLabel.addEventListener(eventName, (event) => {
@@ -33,6 +36,7 @@ document.getElementById('closeCrop').addEventListener('click', closeCrop);
 document.getElementById('cropButton').addEventListener('click', cropAndGenerate);
 downloadButton.addEventListener('click', downloadImage);
 printButton.addEventListener('click', printImage);
+undoEnhanceButton.addEventListener('click', undoEnhancement);
 cropModal.addEventListener('click', (event) => { if (event.target === cropModal) closeCrop(); });
 document.querySelectorAll('input[name="paperSize"], input[name="background"], select[name="copiesPerPhoto"]').forEach((input) => {
 	input.addEventListener('change', () => { if (lastCroppedPhoto) drawSheet(lastCroppedPhoto); });
@@ -130,6 +134,10 @@ function drawSheet(photos) {
 	statusText.textContent = 'Sheet generated successfully';
 	downloadButton.disabled = false;
 	printButton.disabled = false;
+	enhanceButton.disabled = false;
+	enhanceButton.textContent = '✦ Enhance photo';
+	originalSheet = context.getImageData(0, 0, canvas.width, canvas.height);
+	undoEnhanceButton.disabled = true;
 }
 
 function downloadImage() {
@@ -147,4 +155,42 @@ function printImage() {
 	const image = canvas.toDataURL('image/jpeg', .96);
 	printWindow.document.write(`<!doctype html><html><head><title>Passport Photo Sheet</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#eee}img{max-width:96vw;max-height:96vh;object-fit:contain}@media print{body{background:#fff}img{max-width:100%;max-height:none;width:100%}}</style></head><body><img src="${image}" alt="Passport photo sheet"><script>window.onload=function(){window.print();window.onafterprint=function(){window.close()}}<\/script></body></html>`);
 	printWindow.document.close();
+}
+
+enhanceButton.addEventListener('click', () => {
+	if (!canvas.width || !canvas.height) return;
+	const context = canvas.getContext('2d', { willReadFrequently: true });
+	const result = context.getImageData(0, 0, canvas.width, canvas.height);
+	const original = new Uint8ClampedArray(result.data);
+	const width = canvas.width;
+
+	for (let y = 1; y < canvas.height - 1; y++) {
+		for (let x = 1; x < width - 1; x++) {
+			const index = (y * width + x) * 4;
+			for (let channel = 0; channel < 3; channel++) {
+				const neighbour = (original[index - 4 + channel]
+					+ original[index + 4 + channel]
+					+ original[index - width * 4 + channel]
+					+ original[index + width * 4 + channel]) / 4;
+				const sharpened = original[index + channel]
+					+ (original[index + channel] - neighbour) * 0.25;
+				result.data[index + channel] = Math.max(0, Math.min(255, (sharpened - 128) * 1.08 + 128));
+			}
+		}
+	}
+
+	context.putImageData(result, 0, 0);
+	enhanceButton.textContent = '✓ Enhanced';
+	enhanceButton.disabled = true;
+	undoEnhanceButton.disabled = false;
+	statusText.textContent = 'Photo enhanced';
+});
+
+function undoEnhancement() {
+	if (!originalSheet) return;
+	canvas.getContext('2d').putImageData(originalSheet, 0, 0);
+	enhanceButton.disabled = false;
+	enhanceButton.textContent = '✦ Enhance photo';
+	undoEnhanceButton.disabled = true;
+	statusText.textContent = 'Enhancement undone';
 }
